@@ -187,8 +187,7 @@ bool GameIpcSession::SendEntranceReport(uint64_t serial, uint32_t source) {
                     .dump());
 }
 
-bool GameIpcSession::SendLocation(int scene, uint32_t entrance) {
-    const std::pair<int, uint32_t> location{ scene, entrance };
+bool GameIpcSession::SendLocation(const GameIpcLocation& location) {
     if (mLocation == location) {
         return true;
     }
@@ -202,9 +201,22 @@ bool GameIpcSession::SendLocationReport() {
     }
     return Send(nlohmann::json{ { "type", GameIpcMessageType::Location },
                                 { "game", mGame },
-                                { "scene", mLocation->first },
-                                { "entrance", mLocation->second } }
+                                { "scene", mLocation->Scene },
+                                { "entrance", mLocation->Entrance },
+                                { "room", mLocation->Room },
+                                { "instance", mLocation->Instance } }
                     .dump());
+}
+
+bool GameIpcSession::ClearLocation() {
+    if (!mLocation.has_value()) {
+        return true;
+    }
+    mLocation.reset();
+    if (!mWelcomed) {
+        return false;
+    }
+    return Send(nlohmann::json{ { "type", GameIpcMessageType::LocationCleared }, { "game", mGame } }.dump());
 }
 
 bool GameIpcSession::TakeRemotePresence(std::vector<OotmmPlayerPose>& poses, std::vector<OotmmPvpHit>& hits) {

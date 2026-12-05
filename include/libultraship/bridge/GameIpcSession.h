@@ -45,6 +45,7 @@ inline constexpr const char* SaveCompleted = "saveCompleted";
 inline constexpr const char* EntranceTaken = "entranceTaken";
 inline constexpr const char* EntranceAccepted = "entranceAccepted";
 inline constexpr const char* Location = "location";
+inline constexpr const char* LocationCleared = "locationCleared";
 } // namespace GameIpcMessageType
 
 struct GameIpcKnockbackChance {
@@ -92,6 +93,15 @@ struct GameIpcSettings {
     GameIpcTrapTuning Traps;
 };
 
+struct GameIpcLocation {
+    int Scene = 0;
+    uint32_t Entrance = 0;
+    int Room = 0;
+    int Instance = 0;
+
+    bool operator==(const GameIpcLocation&) const = default;
+};
+
 struct GameIpcItemPresentation {
     std::string ItemId;
     std::string ItemName;
@@ -128,7 +138,8 @@ class GameIpcSession {
     uint64_t CompletedChecksRevision() const;
 
     bool SendEntranceTaken(uint32_t source);
-    bool SendLocation(int scene, uint32_t entrance);
+    bool SendLocation(const GameIpcLocation& location);
+    bool ClearLocation();
 
     bool PresenceActive() const;
     bool SendPlayerPose(const OotmmPlayerPose& pose);
@@ -173,7 +184,7 @@ class GameIpcSession {
     uint64_t mCompletedRevision = 0;
     std::vector<std::pair<uint64_t, uint32_t>> mPendingEntrances;
     uint64_t mEntranceSerial = 0;
-    std::optional<std::pair<int, uint32_t>> mLocation;
+    std::optional<GameIpcLocation> mLocation;
 };
 
 } // namespace Ship
