@@ -137,6 +137,13 @@ bool OotmmGameState::LoadFromFile(const std::string& path) {
         }
         mBoot.OpenFileSelect = fileSelect->get<bool>();
     }
+    if (const auto continueSelection = root.find("continueFileSelection"); continueSelection != root.end()) {
+        if (!continueSelection->is_boolean()) {
+            mLastError = "boot config continueFileSelection must be boolean";
+            return false;
+        }
+        mBoot.ContinueFileSelection = continueSelection->get<bool>();
+    }
     const auto protocol = root.find("multiworldProtocol");
     if (protocol != root.end() && protocol->is_number_integer()) {
         const int value = protocol->get<int>();

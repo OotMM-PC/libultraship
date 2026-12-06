@@ -125,6 +125,7 @@ struct OotmmBootConfig {
     std::string NativeSaveSubdir;
     bool AllowDebugMenus = false;
     bool OpenFileSelect = false;
+    bool ContinueFileSelection = false;
     int MultiworldProtocol = 3;
     OotmmGame BootGame = OotmmGame::Oot;
     std::optional<uint32_t> BootEntrance;
