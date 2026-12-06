@@ -174,6 +174,7 @@ class OotmmGameState {
     std::string DungeonEntranceText(uint32_t dungeonId) const;
     std::string DungeonItemText(const std::string& itemId) const;
     std::string GetGossipHint(OotmmGame game, uint32_t key) const;
+    bool HasGossipHint(OotmmGame game, uint32_t key) const;
     const OotmmPlacement* FindCheckById(OotmmGame game, const std::string& checkId) const;
     const OotmmPlacement* FindCheck(OotmmGame game, uint32_t scene, const std::string& type,
                                     uint32_t flag) const;

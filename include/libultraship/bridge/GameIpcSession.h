@@ -46,6 +46,8 @@ inline constexpr const char* EntranceTaken = "entranceTaken";
 inline constexpr const char* EntranceAccepted = "entranceAccepted";
 inline constexpr const char* Location = "location";
 inline constexpr const char* LocationCleared = "locationCleared";
+inline constexpr const char* HintRead = "hintRead";
+inline constexpr const char* HintAccepted = "hintAccepted";
 } // namespace GameIpcMessageType
 
 struct GameIpcKnockbackChance {
@@ -138,6 +140,7 @@ class GameIpcSession {
     uint64_t CompletedChecksRevision() const;
 
     bool SendEntranceTaken(uint32_t source);
+    bool SendHintRead(uint32_t stoneKey);
     bool SendLocation(const GameIpcLocation& location);
     bool ClearLocation();
 
@@ -155,6 +158,7 @@ class GameIpcSession {
     void SendHello();
     bool SendCheckReport(const std::string& key);
     bool SendEntranceReport(uint64_t serial, uint32_t source);
+    bool SendHintReport(uint64_t serial, uint32_t stoneKey);
     bool SendLocationReport();
     void HandleMessage(const std::string& message, GameIpcSettings& settings, OotmmInventory* inventory,
                        bool& settingsChanged);
@@ -184,6 +188,8 @@ class GameIpcSession {
     uint64_t mCompletedRevision = 0;
     std::vector<std::pair<uint64_t, uint32_t>> mPendingEntrances;
     uint64_t mEntranceSerial = 0;
+    std::vector<std::pair<uint64_t, uint32_t>> mPendingHints;
+    uint64_t mHintSerial = 0;
     std::optional<GameIpcLocation> mLocation;
 };
 

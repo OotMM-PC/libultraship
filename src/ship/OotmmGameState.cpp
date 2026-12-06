@@ -707,6 +707,12 @@ std::string OotmmGameState::GetGossipHint(OotmmGame game, uint32_t key) const {
     return mHints.Junk[key % mHints.Junk.size()];
 }
 
+bool OotmmGameState::HasGossipHint(OotmmGame game, uint32_t key) const {
+    const auto& stones = game == OotmmGame::Oot ? mHints.GossipOot : mHints.GossipMm;
+    const auto it = stones.find(key);
+    return it != stones.end() && !it->second.empty();
+}
+
 const std::vector<OotmmPlacement>& OotmmGameState::GetPlacements() const {
     return mPlacements;
 }

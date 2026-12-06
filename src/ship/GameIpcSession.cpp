@@ -19,6 +19,7 @@ constexpr int ProtocolMinor = 0;
 constexpr size_t MaxUnhandledMessages = 1024;
 constexpr size_t MaxQueuedHits = 64;
 constexpr size_t MaxPendingEntrances = 256;
+constexpr size_t MaxPendingHints = 256;
 constexpr char kRosterPrefix[] = "{\"type\":\"remotePlayerPoses\"";
 
 uint32_t ProcessId() {
@@ -70,6 +71,8 @@ void GameIpcSession::Stop() {
     mCompletedRevision = 0;
     mPendingEntrances.clear();
     mEntranceSerial = 0;
+    mPendingHints.clear();
+    mHintSerial = 0;
     mLocation.reset();
 }
 
@@ -183,6 +186,29 @@ bool GameIpcSession::SendEntranceReport(uint64_t serial, uint32_t source) {
     return Send(nlohmann::json{ { "type", GameIpcMessageType::EntranceTaken },
                                 { "game", mGame },
                                 { "source", source },
+                                { "serial", serial } }
+                    .dump());
+}
+
+bool GameIpcSession::SendHintRead(uint32_t stoneKey) {
+    if (std::any_of(mPendingHints.begin(), mPendingHints.end(),
+                    [stoneKey](const auto& pending) { return pending.second == stoneKey; })) {
+        return true;
+    }
+    if (mPendingHints.size() >= MaxPendingHints) {
+        mPendingHints.erase(mPendingHints.begin());
+    }
+    mPendingHints.emplace_back(++mHintSerial, stoneKey);
+    return SendHintReport(mHintSerial, stoneKey);
+}
+
+bool GameIpcSession::SendHintReport(uint64_t serial, uint32_t stoneKey) {
+    if (!mWelcomed) {
+        return false;
+    }
+    return Send(nlohmann::json{ { "type", GameIpcMessageType::HintRead },
+                                { "game", mGame },
+                                { "stoneKey", stoneKey },
                                 { "serial", serial } }
                     .dump());
 }
@@ -374,6 +400,9 @@ void GameIpcSession::HandleMessage(const std::string& message, GameIpcSettings& 
         for (const auto& [serial, source] : mPendingEntrances) {
             SendEntranceReport(serial, source);
         }
+        for (const auto& [serial, stoneKey] : mPendingHints) {
+            SendHintReport(serial, stoneKey);
+        }
         SendLocationReport();
         return;
     }
@@ -381,6 +410,12 @@ void GameIpcSession::HandleMessage(const std::string& message, GameIpcSettings& 
     if (type == GameIpcMessageType::EntranceAccepted) {
         const uint64_t serial = root.value("serial", uint64_t{ 0 });
         std::erase_if(mPendingEntrances, [serial](const auto& pending) { return pending.first == serial; });
+        return;
+    }
+
+    if (type == GameIpcMessageType::HintAccepted) {
+        const uint64_t serial = root.value("serial", uint64_t{ 0 });
+        std::erase_if(mPendingHints, [serial](const auto& pending) { return pending.first == serial; });
         return;
     }
 
